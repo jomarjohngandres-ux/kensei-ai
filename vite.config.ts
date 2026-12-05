@@ -1,0 +1,2 @@
+import {defineConfig} from "vite";import react from "@vitejs/plugin-react";import {VitePWA} from "vite-plugin-pwa";
+export default defineConfig({base:"./",plugins:[react(),VitePWA({registerType:"autoUpdate",manifest:{name:"Kensei Chat",short_name:"Kensei",description:"Your Intelligence. Your World.",theme_color:"#000000",background_color:"#000000",display:"standalone",icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml",purpose:"any maskable"}]},workbox:{maximumFileSizeToCacheInBytes:8e6}})]});
