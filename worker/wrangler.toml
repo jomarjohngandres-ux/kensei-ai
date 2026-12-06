@@ -1,0 +1,19 @@
+name = "kensei-ai-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat", "enable_request_signal"]
+
+[vars]
+SUPABASE_URL = "https://nnmsgelytgvvcjvnzznj.supabase.co"
+ALLOWED_ORIGINS = "https://jomarjohngandres-ux.github.io,http://localhost"
+APP_URL = "https://jomarjohngandres-ux.github.io/kensei-ai"
+GITHUB_REPO = "jomarjohngandres-ux/kensei-ai"
+MASTER_ADMIN_EMAIL = "jomarjohngandres@gmail.com"
+
+# Secrets (never commit): npx wrangler secret put <NAME>
+#   SUPABASE_SERVICE_ROLE_KEY  KEY_ENCRYPTION_SECRET  DEPLOY_HOOK_SECRET  GITHUB_TOKEN
+#   GMAIL_CLIENT_ID  GMAIL_CLIENT_SECRET  GMAIL_REFRESH_TOKEN   (optional)
+#   GROQ_API_KEY  OPENAI_API_KEY  OPENROUTER_API_KEY  GEMINI_API_KEY ... (optional platform keys)
+
+[observability]
+enabled = true

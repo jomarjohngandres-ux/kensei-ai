@@ -1,4 +1,19 @@
-# Kensei Chat — Your Intelligence. Your World.
+# KENSEI AI 4.0 — Your Intelligence. Your World.
+
+**v4.0 architecture:** React PWA (GitHub Pages) → Cloudflare Worker (`worker/`) → AI providers, with Supabase for auth and the database.
+Start with [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). See also [CONFIGURATION](docs/CONFIGURATION.md), [SECURITY](docs/SECURITY_REPORT.md), [PERFORMANCE](docs/PERFORMANCE_REPORT.md) and [RELEASE_NOTES](RELEASE_NOTES.md).
+
+```bash
+npm ci
+npm run check        # typecheck + tests + build
+npm run dev          # frontend (set VITE_API_BASE)
+npm run worker:dev   # backend
+```
+Type `/kensei help` in chat to list the commands available to your role.
+
+---
+## Legacy notes (v0.3)
+
 Local-first AI chat PWA. React + TypeScript + Vite, WebLLM (on-device inference via WebGPU), IndexedDB, service worker.
 
 ## Run
