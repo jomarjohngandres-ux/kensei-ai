@@ -1,5 +1,22 @@
 # KENSEI AI Release Notes
 
+## v4.0.1 — 2026-12-06 (patch)
+
+Minimal pure black UI redesign. Backend, API contracts, authentication and stored data are unchanged.
+
+### New
+- Pure black theme (#000 / #0A0A0A / #111 cards / #252525 borders, white primary buttons). No neon, gradients or glow effects.
+- Sidebar navigation: Home, Explore Models, Image Studio, Voice Assistant, Library, Settings, Dashboard, Recent Chats (with Clear All) and a user profile menu.
+- Top bar with a model selector (Auto Fast/Balanced/Advanced or a pinned model) and a live backend status indicator.
+- Welcome screen with quick actions: Ask Anything, Create Images, Write Code, Study Assistant, Voice Assistant.
+- Chat: copy and regenerate buttons, file and image attachments (text/code files are sent to the model; images are shown but the backend has no vision input yet), voice input.
+- Explore Models page, Image Studio (keyless Pollinations image generation with a local gallery), Voice Assistant (speech in, spoken answers out), Library (search chats and images), Dashboard (personal usage; admin panel for admins).
+- Monochrome K logo and app icon.
+- Responsive layout with a slide-out menu on phones and tablets.
+
+### Fixed
+- The final reply metadata (timing, "stopped") could be saved to history before it rendered.
+
 ## v4.0.0 — 2026-12-06 (major)
 
 KENSEI AI ULTIMATE 4.0 — Ultra Speed engine, secure backend, and controlled self-improvement.
