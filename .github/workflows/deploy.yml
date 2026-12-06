@@ -1,0 +1,86 @@
+name: Deploy
+# Runs on every merge to main (only approved PRs reach main via /kensei deploy) and on manual
+# dispatch at a tag (used by /kensei rollback). Nothing deploys unless CI passes first.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: deploy, cancel-in-progress: false }
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+  web:
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: "${{ steps.pages.outputs.page_url }}" }
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - id: v
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - run: npm run build
+        env:
+          VITE_API_BASE: ${{ vars.KENSEI_API_BASE }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: pages
+        uses: actions/deploy-pages@v4
+  worker:
+    needs: ci
+    runs-on: ubuntu-latest
+    if: ${{ vars.DEPLOY_WORKER == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx wrangler deploy --config worker/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  verify:
+    needs: [web, worker]
+    if: ${{ always() && needs.web.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify live version
+        id: check
+        if: ${{ needs.web.result == 'success' && (needs.worker.result == 'success' || needs.worker.result == 'skipped') }}
+        run: |
+          url="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/version.json"
+          for i in $(seq 1 30); do
+            live=$(curl -fsS "$url?t=$(date +%s)" || true)
+            echo "attempt $i: $live"
+            if echo "$live" | grep -q "\"sha\":\"${GITHUB_SHA}\""; then echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            sleep 10
+          done
+          echo "Live site did not report ${GITHUB_SHA}"; exit 1
+          
+          
+      - uses: actions/checkout@v4
+        if: ${{ steps.check.outcome == 'success' && github.ref == 'refs/heads/main' }}
+      - name: Tag release (never duplicates)
+        if: ${{ steps.check.outcome == 'success' && github.ref == 'refs/heads/main' }}
+        run: |
+          tag="v${{ needs.web.outputs.version }}"
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then echo "$tag already exists, not re-tagging"; exit 0; fi
+          git tag "$tag" "$GITHUB_SHA" && git push origin "$tag"
+      - name: Report to KENSEI backend
+        if: ${{ always() && vars.KENSEI_API_BASE != '' }}
+        env:
+          SECRET: ${{ secrets.DEPLOY_HOOK_SECRET }}
+          STATUS: ${{ steps.check.outcome == 'success' && 'success' || 'failure' }}
+        run: |
+          [ -z "$SECRET" ] && { echo "DEPLOY_HOOK_SECRET not set; skipping"; exit 0; }
+          body=$(printf '{"status":"%s","version":"%s","sha":"%s","target":"web+worker","run_url":"%s"}' "$STATUS" "${{ needs.web.outputs.version }}" "$GITHUB_SHA" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          sig=$(printf '%s' "$body" | openssl dgst -sha256 -hmac "$SECRET" -hex | sed 's/^.* //')
+          curl -fsS -X POST "${{ vars.KENSEI_API_BASE }}/api/hooks/deploy" -H "content-type: application/json" -H "x-kensei-signature: sha256=$sig" -d "$body"
