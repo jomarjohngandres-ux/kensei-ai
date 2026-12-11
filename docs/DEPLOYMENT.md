@@ -12,6 +12,21 @@ The frontend runs on GitHub Pages and the backend on Cloudflare Workers. The dat
 5. Sign up in the app as `jomarjohngandres@gmail.com` and click the verification email. The database then assigns `MASTER_ADMIN` automatically.
 
 ## 2. Cloudflare Worker (backend)
+
+### Recommended: deploy from GitHub Actions (no local tools)
+1. Cloudflare dashboard → Workers & Pages: open it once so your `workers.dev` subdomain exists.
+2. Cloudflare → My Profile → API Tokens → Create Token → template **Edit Cloudflare Workers**. Copy the token and your Account ID.
+3. GitHub → repo Settings → Secrets and variables → Actions → New repository secret:
+   - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+   - `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API keys → service_role / secret key)
+   - `KEY_ENCRYPTION_SECRET` and `DEPLOY_HOOK_SECRET` (random; generate once, never rotate the encryption secret)
+   - Optional: `KENSEI_GITHUB_TOKEN` (the code agent's PAT, synced to the Worker as `GITHUB_TOKEN`), Gmail OAuth secrets, platform AI keys (`GROQ_API_KEY`, `GEMINI_API_KEY`, ...)
+4. Variables tab: `DEPLOY_WORKER` = `true`.
+5. Actions → Deploy → Run workflow. The Worker deploys, its secrets sync, it is health-checked, and the site is rebuilt pointing at it.
+
+Without any AI keys, chat uses the free keyless Pollinations provider.
+
+### Manual alternative (wrangler on your computer)
 ```bash
 npm ci
 npx wrangler login

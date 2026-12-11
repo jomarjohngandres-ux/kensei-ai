@@ -1,5 +1,17 @@
 # KENSEI AI Release Notes
 
+## v4.0.2 — 2026-12-11 (patch)
+
+One-click backend deployment from GitHub Actions. App code, API contracts and data are unchanged.
+
+### New
+- The Deploy workflow now deploys the Cloudflare Worker first, uploads its secrets from GitHub encrypted secrets (only the ones you set), and health-checks `/api/health`.
+- The site is then built against the deployed Worker URL automatically. `KENSEI_API_BASE` is only needed for a custom domain.
+- The workflow stops with a clear error naming any missing required secret.
+
+### Fixed
+- The live site was built without a backend URL, so chat, sign-in features and `/kensei` commands could not reach the API.
+
 ## v4.0.1 — 2026-12-06 (patch)
 
 Minimal pure black UI redesign. Backend, API contracts, authentication and stored data are unchanged.
