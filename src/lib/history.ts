@@ -1,7 +1,8 @@
 import { get, set, del } from "idb-keyval";
 import type { ChatMessage } from "../../shared/types";
 
-export interface UIMessage extends ChatMessage { id: string; meta?: string; error?: boolean }
+export interface Attachment { name: string; kind: "image" | "text"; dataUrl?: string; size: number }
+export interface UIMessage extends ChatMessage { id: string; meta?: string; error?: boolean; attachments?: Attachment[] }
 export interface Conversation { id: string; title: string; updatedAt: number; messages: UIMessage[] }
 export interface ConvIndex { id: string; title: string; updatedAt: number }
 
@@ -27,3 +28,9 @@ export async function deleteConversation(id: string) {
   await del(`kensei:c:${id}`);
   await set(INDEX, ((await get<ConvIndex[]>(INDEX)) ?? []).filter((x) => x.id !== id));
 }
+
+export interface SavedImage { id: string; prompt: string; url: string; createdAt: number; width: number; height: number }
+const IMAGES = "kensei:images";
+export const listImages = async () => (await get<SavedImage[]>(IMAGES)) ?? [];
+export const saveImage = async (img: SavedImage) => set(IMAGES, [img, ...(await listImages())].slice(0, 200));
+export const deleteImage = async (id: string) => set(IMAGES, (await listImages()).filter((x) => x.id !== id));

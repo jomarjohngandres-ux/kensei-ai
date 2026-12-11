@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { redirectUrl, supabase } from "../lib/supabase";
+import { Logo } from "./Icons";
 
 type Tab = "signin" | "signup" | "reset";
 export default function AuthScreen({ recovery, onDone }: { recovery: boolean; onDone: () => void }) {
@@ -36,8 +37,9 @@ export default function AuthScreen({ recovery, onDone }: { recovery: boolean; on
   return (
     <div className="auth">
       <form className="card" onSubmit={submit}>
-        <div className="logo">剣</div>
+        <div className="auth-logo"><Logo size={52} /></div>
         <h1>KENSEI AI</h1>
+        <p className="muted">Your Ultimate AI Assistant</p>
         {!recovery && <div className="tabs">{(["signin", "signup", "reset"] as Tab[]).map((t) => <button type="button" key={t} className={tab === t ? "on" : ""} onClick={() => { setTab(t); setMsg(null); }}>{t === "signin" ? "Sign in" : t === "signup" ? "Create account" : "Forgot password"}</button>)}</div>}
         {recovery && <p>Choose a new password.</p>}
         {!recovery && <input type="email" autoComplete="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} />}
